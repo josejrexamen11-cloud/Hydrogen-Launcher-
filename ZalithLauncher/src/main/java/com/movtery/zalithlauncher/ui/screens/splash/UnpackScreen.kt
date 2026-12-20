@@ -72,29 +72,47 @@ fun UnpackScreen(
         screenKey = SplashOperation.Unpacking,
         currentKey = screenViewModel.splashScreen.currentKey
     ) { isVisible ->
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(all = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        Column(
+            modifier = Modifier.fillMaxSize()
         ) {
-            UnpackTaskList(
+            Surface(
                 modifier = Modifier
-                    .weight(7f)
-                    .fillMaxHeight(),
-                isVisible = isVisible,
-                items = items,
-
-            )
-
-            ActionMenu(
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.82f),
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(
+                    text = "Hydrogen Launcher",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
+                )
+            }
+            Row(
                 modifier = Modifier
-                    .weight(3f)
-                    .fillMaxHeight(),
-                isVisible = isVisible,
-                items = items,
-                onAgreeClick = onAgreeClick
-            )
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(22.dp)
+            ) {
+                UnpackTaskList(
+                    modifier = Modifier
+                        .weight(7f)
+                        .fillMaxHeight(),
+                    isVisible = isVisible,
+                    items = items
+                )
+                ActionMenu(
+                    modifier = Modifier
+                        .weight(3f)
+                        .fillMaxHeight()
+                        .padding(vertical = 8.dp),
+                    isVisible = isVisible,
+                    items = items,
+                    onAgreeClick = onAgreeClick
+                )
+            }
         }
     }
 }
@@ -195,7 +213,7 @@ private fun TaskItem(
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
-        color = itemColor(),
+        color = itemColor().copy(alpha = 0.42f),
         contentColor = onItemColor(),
     ) {
         Row {
