@@ -22,10 +22,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -290,7 +287,6 @@ private fun ContentMenu(
         Row(
             modifier = modifier
                 .fillMaxSize()
-                .hydrogenBackdrop()
         ) {
             HydrogenNavigationRail(
                 onVersions = { onNavigate(NormalNavKey.VersionsManager) },
@@ -409,44 +405,6 @@ private fun HydrogenTopAction(glyph: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Text(glyph, color = Color.White, fontSize = 24.sp)
-    }
-}
-
-private fun Modifier.hydrogenBackdrop(): Modifier = this.drawBehind {
-    drawRect(
-        brush = Brush.verticalGradient(
-            colors = listOf(Color(0xFF102B3B), Color(0xFF20546B), Color(0xFF79B7CD))
-        )
-    )
-    val back = Path().apply {
-        moveTo(0f, size.height * .66f)
-        lineTo(size.width * .22f, size.height * .43f)
-        lineTo(size.width * .40f, size.height * .68f)
-        lineTo(size.width * .62f, size.height * .40f)
-        lineTo(size.width * .82f, size.height * .68f)
-        lineTo(size.width, size.height * .48f)
-        lineTo(size.width, size.height)
-        lineTo(0f, size.height)
-        close()
-    }
-    drawPath(back, Color(0xFF83BBD0).copy(alpha = .78f))
-    val front = Path().apply {
-        moveTo(0f, size.height * .80f)
-        lineTo(size.width * .23f, size.height * .65f)
-        lineTo(size.width * .40f, size.height * .80f)
-        lineTo(size.width * .63f, size.height * .57f)
-        lineTo(size.width * .84f, size.height * .80f)
-        lineTo(size.width, size.height * .68f)
-        lineTo(size.width, size.height)
-        lineTo(0f, size.height)
-        close()
-    }
-    drawPath(front, Color(0xFFC5E5EF).copy(alpha = .94f))
-    for (i in 0 until 52) {
-        val x = (i * 7919 % 997) / 997f * size.width
-        val y = (i * 3571 % 991) / 991f * size.height
-        val radius = if (i % 5 == 0) 2.6f else 1.4f
-        drawCircle(Color.White.copy(alpha = if (i % 3 == 0) .9f else .58f), radius, androidx.compose.ui.geometry.Offset(x, y))
     }
 }
 
