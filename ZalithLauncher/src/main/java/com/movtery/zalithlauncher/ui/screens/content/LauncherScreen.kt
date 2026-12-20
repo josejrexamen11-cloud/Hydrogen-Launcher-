@@ -19,6 +19,13 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +74,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -220,7 +228,8 @@ fun LauncherScreen(
                             onLaunchGame(version)
                         },
                         onQuickPlayServer = onQuickPlayServer,
-                        onOpenVersionSettings = navigateToVersions
+                        onOpenVersionSettings = navigateToVersions,
+                        onNavigate = { key -> backStackViewModel.mainScreen.navigateTo(screenKey = key) }
                     )
                 }
 
@@ -267,6 +276,7 @@ private fun ContentMenu(
     onLaunchGame: (Version) -> Unit,
     onQuickPlayServer: (Version?, String) -> Unit,
     onOpenVersionSettings: (Version) -> Unit,
+    onNavigate: (NormalNavKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
@@ -277,13 +287,166 @@ private fun ContentMenu(
         LocalHomeCardVersionSettings provides onOpenVersionSettings,
         LocalServerCardQuickPlay provides onQuickPlayServer
     ) {
-        HomeGrid(
-            state = gridState,
-            isVisible = isVisible,
+        Row(
             modifier = modifier
                 .fillMaxSize()
-                .animated(ctx)
+                .hydrogenBackdrop()
+        ) {
+            HydrogenNavigationRail(
+                onVersions = { onNavigate(NormalNavKey.VersionsManager) },
+                onMods = { onNavigate(NormalNavKey.SearchMod) },
+                onControls = { onNavigate(NormalNavKey.Settings.Control) },
+                onFolder = { onNavigate(NormalNavKey.Settings.Launcher) },
+                onLogs = { onNavigate(NormalNavKey.Settings.AboutInfo) }
+            )
+            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                HydrogenTopBar(
+                    onHome = { },
+                    onVersions = { onNavigate(NormalNavKey.VersionsManager) },
+                    onSettings = { onNavigate(NormalNavKey.Settings.Launcher) }
+                )
+                HomeGrid(
+                    state = gridState,
+                    isVisible = isVisible,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .animated(ctx)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HydrogenNavigationRail(
+    onVersions: () -> Unit,
+    onMods: () -> Unit,
+    onControls: () -> Unit,
+    onFolder: () -> Unit,
+    onLogs: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .width(66.dp)
+            .fillMaxHeight()
+            .padding(start = 5.dp, top = 6.dp, bottom = 6.dp)
+            .clip(RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp))
+            .background(Color(0x66304755))
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        HydrogenRailItem("⌂", "Home", null)
+        HydrogenRailItem("▣", "Versions", onVersions)
+        HydrogenRailItem("✣", "Mods", onMods)
+        HydrogenRailItem("⌘", "Controls", onControls)
+        HydrogenRailItem("▱", "Folder", onFolder)
+        HydrogenRailItem("⌁", "Logs", onLogs)
+    }
+}
+
+@Composable
+private fun HydrogenRailItem(
+    glyph: String,
+    label: String,
+    onClick: (() -> Unit)?
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(glyph, color = Color.White, fontSize = 23.sp)
+        Text(label, color = Color.White, fontSize = 10.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun HydrogenTopBar(
+    onHome: () -> Unit,
+    onVersions: () -> Unit,
+    onSettings: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(58.dp)
+            .padding(start = 12.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = "Hydrogen Launcher",
+            color = Color.White,
+            style = MaterialTheme.typography.titleLarge
         )
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(28.dp))
+                .background(Color(0x553D5968))
+                .padding(horizontal = 10.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HydrogenTopAction("⌂", onHome)
+            HydrogenTopAction("⇩", onVersions)
+            HydrogenTopAction("⚙", onSettings)
+        }
+    }
+}
+
+@Composable
+private fun HydrogenTopAction(glyph: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(width = 48.dp, height = 42.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(glyph, color = Color.White, fontSize = 24.sp)
+    }
+}
+
+private fun Modifier.hydrogenBackdrop(): Modifier = this.drawBehind {
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(Color(0xFF102B3B), Color(0xFF20546B), Color(0xFF79B7CD))
+        )
+    )
+    val back = Path().apply {
+        moveTo(0f, size.height * .66f)
+        lineTo(size.width * .22f, size.height * .43f)
+        lineTo(size.width * .40f, size.height * .68f)
+        lineTo(size.width * .62f, size.height * .40f)
+        lineTo(size.width * .82f, size.height * .68f)
+        lineTo(size.width, size.height * .48f)
+        lineTo(size.width, size.height)
+        lineTo(0f, size.height)
+        close()
+    }
+    drawPath(back, Color(0xFF83BBD0).copy(alpha = .78f))
+    val front = Path().apply {
+        moveTo(0f, size.height * .80f)
+        lineTo(size.width * .23f, size.height * .65f)
+        lineTo(size.width * .40f, size.height * .80f)
+        lineTo(size.width * .63f, size.height * .57f)
+        lineTo(size.width * .84f, size.height * .80f)
+        lineTo(size.width, size.height * .68f)
+        lineTo(size.width, size.height)
+        lineTo(0f, size.height)
+        close()
+    }
+    drawPath(front, Color(0xFFC5E5EF).copy(alpha = .94f))
+    for (i in 0 until 52) {
+        val x = (i * 7919 % 997) / 997f * size.width
+        val y = (i * 3571 % 991) / 991f * size.height
+        val radius = if (i % 5 == 0) 2.6f else 1.4f
+        drawCircle(Color.White.copy(alpha = if (i % 3 == 0) .9f else .58f), radius, androidx.compose.ui.geometry.Offset(x, y))
     }
 }
 
